@@ -104,6 +104,10 @@ Base para a produção de ADRs, RFC, FDD, PRD e Tracker. Os itens estão classif
 | QA6 | O que conta como sucesso na entrega (2xx? 4xx entra em retry?). Não foi discutido | — (lacuna; só o timeout foi definido em [09:42] Diego) |
 | QA7 | Armazenamento da secret (texto puro ou criptografada). Não foi discutido; levar para a revisão da Sofia | — (lacuna; revisão citada em [09:46] Sofia) |
 | QA8 | Disparar evento na criação do pedido (PENDING inicial). Não foi discutido | — (lacuna; ver ponto de atenção 2) |
+| QA9 | Contagem de tentativas: a reunião fala em "5 tentativas", mas lista 5 intervalos (1m/5m/30m/2h/12h ≈ 14,6h, "quase 15 horas entre primeira falha e última tentativa"). **Interpretação aprovada pelo usuário:** 1 envio inicial + 5 reenvios. Registrar como interpretação explícita no RFC e no FDD | [09:17] Larissa; [09:17] Diego |
+| QA10 | Como as entregas são assinadas durante as 24h de convivência de secrets (com a nova, com as duas?). Não foi discutido | — (lacuna; rotação definida em [09:21] Sofia) |
+| QA11 | A assinatura cobre só o corpo; o X-Timestamp de envio fica fora dela, o que enfraquece a detecção de replay. Levar à revisão da Sofia | — (lacuna; [09:22] Sofia; [09:44] Diego) |
+| QA12 | Um evento que atende a vários endpoints do mesmo cliente compartilha o mesmo event_id em todos eles ou recebe um por endpoint? Não foi discutido | — (lacuna; [09:25] Diego; [09:44] Sofia) |
 
 ## 7. Pontos de integração com o código
 
@@ -145,12 +149,12 @@ Base para a produção de ADRs, RFC, FDD, PRD e Tracker. Os itens estão classif
 
 ## 9. Proposta de ADRs
 
-| ADR | Título proposto | Cobre |
+| ADR | Arquivo | Cobre |
 |---|---|---|
-| ADR-001 | Outbox no MySQL | D1 |
-| ADR-002 | Worker em processo separado com polling | D2, D11 |
-| ADR-003 | Retry com backoff exponencial e DLQ | D3 |
-| ADR-004 | Autenticação HMAC-SHA256 com secret por endpoint | D4 |
-| ADR-005 | Entrega at-least-once com `X-Event-Id` | D5 |
-| ADR-006 | Reuso dos padrões existentes do projeto | D6, D9 |
-| ADR-007 | Payload como snapshot na inserção | D7 |
+| ADR-001 | `ADR-001-outbox-no-mysql.md` | D1 |
+| ADR-002 | `ADR-002-worker-separado-com-polling.md` | D2, D11 |
+| ADR-003 | `ADR-003-retry-com-backoff-exponencial-e-dlq.md` | D3 |
+| ADR-004 | `ADR-004-autenticacao-hmac-sha256-com-secret-por-endpoint.md` | D4 |
+| ADR-005 | `ADR-005-entrega-at-least-once-com-x-event-id.md` | D5 |
+| ADR-006 | `ADR-006-reuso-dos-padroes-existentes-do-projeto.md` | D6, D9 |
+| ADR-007 | `ADR-007-payload-como-snapshot-na-insercao.md` | D7 |

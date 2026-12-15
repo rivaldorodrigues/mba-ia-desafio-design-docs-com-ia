@@ -74,6 +74,63 @@ Cada documento responde a uma pergunta diferente. Se um conteúdo aparece duplic
 - Pelo menos 1 ADR deve citar arquivos, módulos ou classes reais do código.
 - Cada ADR cita, em Contexto ou Decisão, os timestamps da transcrição que sustentam a decisão.
 
+#### Template de ADR
+
+Variante do formato do agente `adr-generator` do plugin `adrs-management` (FullCycle). Os títulos das seções foram ajustados para coincidir com os nomes exigidos pelo critério de aceite.
+
+```markdown
+# ADR-NNN: Título da decisão
+
+**Status:** Aceito
+**Data:** DD-MM-AAAA
+**ADRs Relacionados:** [ADR-NNN: Título](./ADR-NNN-titulo.md) (opcional; preenchido no passo de vinculação)
+
+## Status
+
+Aceito. Uma frase dizendo onde a decisão foi fechada, com a fonte.
+
+## Contexto e Declaração do Problema
+
+2 a 3 parágrafos (até cerca de 300 palavras), com citações inline da fonte.
+
+## Direcionadores da Decisão
+
+- **DRV-01**: uma frase por bullet, com a fonte. Use de 4 a 6 bullets.
+
+## Alternativas Consideradas
+
+1. **ALT-01**: alternativa escolhida
+2. **ALT-02**: alternativa descartada, com a fonte
+3. **ALT-03**: opcional (no máximo 3)
+
+## Decisão
+
+"Alternativa escolhida: ALT-01, porque…". Use 1 a 2 parágrafos, com a fonte.
+
+## Prós e Contras das Alternativas
+
+### ALT-01 — nome
+- Prós e contras: de 3 a 4 bullets por alternativa.
+
+## Consequências
+
+2 a 3 parágrafos: positivas, negativas e o trade-off explícito. Use os IDs CON-01, CON-02…
+
+## Referências
+
+**Transcrição:** lista de `[hh:mm] Nome`.
+**Código:** de 0 a 5 caminhos reais, no formato `caminho/arquivo.ext:linha`.
+```
+
+Regras (herdadas do plugin):
+
+- Cada ADR tem de 100 a 250 linhas e trata de uma única decisão.
+- Não podem aparecer blocos de código, nomes de classe, método ou tabela, nem endpoints no texto. Esses detalhes ficam no FDD; arquivos de código só aparecem em **Referências**. **Exceção:** quando a própria decisão é sobre reusar um elemento existente (por exemplo, o ADR-006), o texto pode nomear esse elemento (`AppError`, Pino), porque ele é o objeto da decisão.
+- Não use seções extras, campos extras no cabeçalho nem sugestões de trabalho futuro.
+- Não use `[NEEDS INPUT]`. Lacunas viram links para as questões em aberto do RFC.
+- As relações entre ADRs (**Depende de**, **Relacionado a**, **Substitui**) são adicionadas num passo final de vinculação, como no `/adr-link`, depois que todos os ADRs existirem. Assim nenhum link aponta para um arquivo que ainda não existe.
+- **IDs locais** (`DRV-NN`, `ALT-NN`, `DEC-NN` para os desdobramentos da decisão, `CON-NN` e `REF-NN` para as referências de código) aparecem em negrito no ADR e no tracker com o prefixo do ADR. Por exemplo, `ADR-001-ALT-02`.
+
 ### 5.2 RFC (`docs/RFC.md`)
 
 - Concisão: 2 a 4 páginas. Fala em decisão, não em implementação.
