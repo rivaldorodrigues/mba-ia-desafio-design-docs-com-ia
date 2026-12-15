@@ -5,7 +5,8 @@ Mapeia cada item registrado nos documentos à sua origem na transcrição (`TRAN
 **Convenções**
 
 - Os IDs locais dos ADRs (`DRV-NN`, `ALT-NN`, `CON-NN`) recebem o prefixo do ADR. Por exemplo, `ALT-02` do ADR-001 vira `ADR-001-ALT-02`.
-- Quando um item tem mais de uma origem, as localizações são separadas por `;`.
+- Quando um item tem mais de uma origem, as localizações são separadas por `;`. Um item com origem na transcrição e no código tem uma linha para cada fonte.
+- Os itens do RFC usam os IDs `RFC-ALT-NN` (alternativas descartadas), `RFC-QA-NN` (questões em aberto e lacunas) e `RFC-RISK-NN` (riscos).
 
 | ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização |
 |---|---|---|---|---|---|
@@ -140,3 +141,35 @@ Mapeia cada item registrado nos documentos à sua origem na transcrição (`TRAN
 | ADR-007-REF-02 | docs/adrs/ADR-007-payload-como-snapshot-na-insercao.md | Integração | Model Order, origem dos campos básicos | CODIGO | prisma/schema.prisma |
 | ADR-007-REF-03 | docs/adrs/ADR-007-payload-como-snapshot-na-insercao.md | Integração | Precedente de campo Json no schema | CODIGO | prisma/schema.prisma |
 | ADR-007-REF-04 | docs/adrs/ADR-007-payload-como-snapshot-na-insercao.md | Integração | GET /orders/:id para detalhes fora do snapshot | CODIGO | src/modules/orders/order.routes.ts |
+| RFC-ALT-01 | docs/RFC.md | Alternativa descartada | Disparo síncrono no service de pedidos: transação pesada e cliente lento travaria outros pedidos | TRANSCRICAO | [09:04] Bruno; [09:06] Diego |
+| RFC-ALT-02 | docs/RFC.md | Alternativa descartada | Redis Streams/Cluster: infraestrutura nova, overengineering para time pequeno | TRANSCRICAO | [09:07] Larissa; [09:07] Diego |
+| RFC-ALT-03 | docs/RFC.md | Alternativa descartada | Trigger do MySQL para acordar o worker: sem listener nativo, exigiria improvisos | TRANSCRICAO | [09:09] Bruno; [09:09] Diego |
+| RFC-ALT-04 | docs/RFC.md | Alternativa descartada | Worker no processo da API: reinício da API derrubaria o worker | TRANSCRICAO | [09:11] Diego |
+| RFC-ALT-05 | docs/RFC.md | Alternativa descartada | Retry indefinido: evento pendente para sempre | TRANSCRICAO | [09:15] Diego |
+| RFC-ALT-06 | docs/RFC.md | Alternativa descartada | Teto de 3 tentativas: cobre só ~30 min, não sobrevive a indisponibilidade de 2h | TRANSCRICAO | [09:16] Bruno; [09:16] Diego |
+| RFC-ALT-07 | docs/RFC.md | Alternativa descartada | Secret global: um vazamento compromete todos os clientes | TRANSCRICAO | [09:21] Sofia |
+| RFC-ALT-08 | docs/RFC.md | Alternativa descartada | Exactly-once: coordenação dos dois lados, muito mais complexo | TRANSCRICAO | [09:25] Diego |
+| RFC-ALT-09 | docs/RFC.md | Alternativa descartada | Montar o payload no envio: evento deixaria de refletir o estado da mudança | TRANSCRICAO | [09:51] Bruno; [09:52] Larissa |
+| RFC-ALT-10 | docs/RFC.md | Alternativa descartada | customer_id a partir do JWT: o JWT identifica o operador, não o cliente | TRANSCRICAO | [09:31] Marcos; [09:32] Bruno; [09:32] Larissa |
+| RFC-QA-01 | docs/RFC.md | Questão em aberto | Rate limiting de saída: observar e decidir depois | TRANSCRICAO | [09:38] Diego; [09:39] Diego; [09:39] Larissa |
+| RFC-QA-02 | docs/RFC.md | Questão em aberto | customer_id no corpo ou no path | TRANSCRICAO | [09:32] Larissa |
+| RFC-QA-03 | docs/RFC.md | Questão em aberto | Escala para múltiplos workers: particionar por pedido ou lock pessimista | TRANSCRICAO | [09:13] Bruno; [09:13] Diego; [09:13] Larissa |
+| RFC-QA-04 | docs/RFC.md | Questão em aberto | Endurecer permissões do CRUD de configuração | TRANSCRICAO | [09:37] Sofia |
+| RFC-QA-05 | docs/RFC.md | Questão em aberto | Tamanho do batch de leitura do worker ("batch pequeno") | TRANSCRICAO | [09:08] Diego |
+| RFC-QA-06 | docs/RFC.md | Questão em aberto | Aviso ao cliente (e-mail) após falhas seguidas, adiado para a próxima fase | TRANSCRICAO | [09:37] Marcos; [09:37] Larissa |
+| RFC-QA-07 | docs/RFC.md | Questão em aberto | Arquivamento dos eventos entregues após ~30 dias, fora desta feature | TRANSCRICAO | [09:08] Diego |
+| RFC-QA-08 | docs/RFC.md | Lacuna | Quais respostas do cliente contam como sucesso (só o timeout foi definido) | TRANSCRICAO | [09:42] Diego |
+| RFC-QA-09 | docs/RFC.md | Lacuna | Armazenamento da secret (texto puro ou criptografada) | TRANSCRICAO | [09:21] Bruno; [09:46] Sofia |
+| RFC-QA-10 | docs/RFC.md | Lacuna | Secret usada na assinatura durante as 24h de convivência | TRANSCRICAO | [09:21] Sofia |
+| RFC-QA-11 | docs/RFC.md | Lacuna | Timestamp de envio fora da assinatura enfraquece detecção de replay | TRANSCRICAO | [09:22] Sofia; [09:44] Diego |
+| RFC-QA-12 | docs/RFC.md | Lacuna | Mesmo identificador de evento ou um por endpoint do mesmo cliente | TRANSCRICAO | [09:25] Diego; [09:44] Sofia |
+| RFC-QA-13 | docs/RFC.md | Lacuna | Evento na criação do pedido: reunião só tratou de mudança de status | TRANSCRICAO | [09:40] Bruno |
+| RFC-QA-13 | docs/RFC.md | Lacuna | Status inicial gravado na criação, fora de changeStatus | CODIGO | src/modules/orders/order.service.ts |
+| RFC-QA-14 | docs/RFC.md | Lacuna | Interpretação de "5 tentativas" como envio inicial + 5 reenvios | TRANSCRICAO | [09:17] Diego; [09:17] Larissa |
+| RFC-RISK-01 | docs/RFC.md | Risco | Atraso e perda da Atlas; prazo citado como fim do trimestre e fim de novembro | TRANSCRICAO | [09:00] Marcos; [09:45] Marcos; [09:47] Larissa; [09:47] Marcos |
+| RFC-RISK-02 | docs/RFC.md | Risco | Cliente processar evento duplicado por não deduplicar | TRANSCRICAO | [09:25] Sofia; [09:25] Diego; [09:26] Marcos |
+| RFC-RISK-03 | docs/RFC.md | Risco | Vazamento de secret; cliente já vazou secret em log | TRANSCRICAO | [09:22] Diego; [09:21] Sofia; [09:46] Sofia |
+| RFC-RISK-03 | docs/RFC.md | Risco | Logger atual não mascara campos chamados secret | CODIGO | src/shared/logger/index.ts |
+| RFC-RISK-04 | docs/RFC.md | Risco | Worker único como gargalo ou ponto único de falha | TRANSCRICAO | [09:12] Diego |
+| RFC-RISK-05 | docs/RFC.md | Risco | Endpoint falhando sem percepção por até ~15h até a DLQ | TRANSCRICAO | [09:17] Diego; [09:37] Larissa; [09:18] Diego; [09:34] Marcos |
+| RFC-RISK-06 | docs/RFC.md | Risco | Rajadas de entregas para o mesmo cliente | TRANSCRICAO | [09:38] Diego |
