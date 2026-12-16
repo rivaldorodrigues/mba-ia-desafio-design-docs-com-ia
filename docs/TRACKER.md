@@ -8,6 +8,7 @@ Mapeia cada item registrado nos documentos à sua origem na transcrição (`TRAN
 - Quando um item tem mais de uma origem, as localizações são separadas por `;`. Um item com origem na transcrição e no código tem uma linha para cada fonte.
 - Os itens do RFC usam os IDs `RFC-ALT-NN` (alternativas descartadas), `RFC-QA-NN` (questões em aberto e lacunas) e `RFC-RISK-NN` (riscos).
 - Os itens do FDD usam `FDD-RES` (restrições), `FDD-HIP` (hipóteses), `FDD-OBJ`, `FDD-OOS`, `FDD-FLOW`, `FDD-CONTRATO`, `FDD-ERR`, `FDD-INV` (invariantes), `FDD-OBS`, `FDD-CA` (critérios de aceite), `FDD-RISK` e `FDD-INT`.
+- Os itens do PRD usam `PRD-PROB` (problemas), `PRD-OBJ`, `PRD-OOS`, `PRD-FR`, `PRD-NFR`, `PRD-DEC` (decisões, com link para o ADR), `PRD-DEP` (dependências), `PRD-RISK`, `PRD-CA` (critérios de aceitação) e `PRD-TST` (testes).
 
 | ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização |
 |---|---|---|---|---|---|
@@ -294,3 +295,84 @@ Mapeia cada item registrado nos documentos à sua origem na transcrição (`TRAN
 | FDD-INT-16 | docs/FDD.md | Integração | Script worker, sem dependência nova | CODIGO | package.json |
 | FDD-INT-17 | docs/FDD.md | Integração | Limpeza das tabelas novas no beforeEach | CODIGO | tests/setup.ts |
 | FDD-INT-18 | docs/FDD.md | Integração | Reuso das factories de teste | CODIGO | tests/helpers/factories.ts |
+| PRD-PROB-01 | docs/PRD.md | Problema | Clientes fazem polling na API de pedidos; integração lenta e cara | TRANSCRICAO | [09:00] Marcos |
+| PRD-PROB-02 | docs/PRD.md | Problema | Risco de churn da Atlas; prazo fim do trimestre / fim de novembro | TRANSCRICAO | [09:00] Marcos; [09:45] Marcos |
+| PRD-PROB-03 | docs/PRD.md | Problema | Cliente fora do ar perde informação; caso de 2h de manutenção | TRANSCRICAO | [09:16] Diego |
+| PRD-OBJ-01 | docs/PRD.md | Objetivo | Primeira tentativa em menos de 10s | TRANSCRICAO | [09:02] Marcos |
+| PRD-OBJ-02 | docs/PRD.md | Objetivo | 100% das mudanças de status assinadas geram evento | TRANSCRICAO | [09:40] Bruno |
+| PRD-OBJ-03 | docs/PRD.md | Objetivo | Janela de reenvio de ~15h (14h36m) | TRANSCRICAO | [09:17] Diego; [09:17] Marcos |
+| PRD-OBJ-04 | docs/PRD.md | Objetivo | 3 de 3 clientes solicitantes recebendo notificações | TRANSCRICAO | [09:00] Marcos |
+| PRD-OBJ-05 | docs/PRD.md | Objetivo | Entrega em 3 sprints com revisão de segurança | TRANSCRICAO | [09:46] Larissa; [09:47] Larissa |
+| PRD-OOS-01 | docs/PRD.md | Fora de escopo | Webhooks inbound | TRANSCRICAO | [09:02] Marcos |
+| PRD-OOS-02 | docs/PRD.md | Fora de escopo | E-mail de alerta, adiado | TRANSCRICAO | [09:37] Larissa; [09:38] Marcos |
+| PRD-OOS-03 | docs/PRD.md | Fora de escopo | Painel visual, projeto do frontend | TRANSCRICAO | [09:40] Larissa |
+| PRD-OOS-04 | docs/PRD.md | Fora de escopo | Rate limiting, observar e decidir depois | TRANSCRICAO | [09:39] Diego; [09:39] Larissa |
+| PRD-OOS-05 | docs/PRD.md | Fora de escopo | Exactly-once, descartado | TRANSCRICAO | [09:25] Diego |
+| PRD-OOS-06 | docs/PRD.md | Fora de escopo | Ordem global de eventos | TRANSCRICAO | [09:13] Larissa; [09:14] Marcos |
+| PRD-OOS-07 | docs/PRD.md | Fora de escopo | Itens do pedido na notificação | TRANSCRICAO | [09:43] Diego |
+| PRD-OOS-08 | docs/PRD.md | Fora de escopo | Arquivamento de notificações antigas | TRANSCRICAO | [09:08] Diego |
+| PRD-OOS-09 | docs/PRD.md | Fora de escopo | Notificação na criação do pedido, não discutido | TRANSCRICAO | [09:40] Bruno |
+| PRD-FR-01 | docs/PRD.md | Requisito Funcional | Notificar mudança de status, atômico com a mudança, em menos de 10s | TRANSCRICAO | [09:40] Bruno; [09:02] Marcos; [09:34] Bruno; [09:12] Diego |
+| PRD-FR-01 | docs/PRD.md | Requisito Funcional | Fluxo de mudança de status existente | CODIGO | src/modules/orders/order.service.ts |
+| PRD-FR-02 | docs/PRD.md | Requisito Funcional | Cadastrar webhook com URL HTTPS, status e secret gerada | TRANSCRICAO | [09:31] Marcos; [09:32] Larissa; [09:21] Sofia; [09:23] Sofia; [09:44] Sofia |
+| PRD-FR-03 | docs/PRD.md | Requisito Funcional | Listar webhooks de um cliente | TRANSCRICAO | [09:33] Bruno; [09:21] Bruno |
+| PRD-FR-04 | docs/PRD.md | Requisito Funcional | Editar webhook (URL, status, ativo) | TRANSCRICAO | [09:33] Bruno; [09:21] Bruno |
+| PRD-FR-05 | docs/PRD.md | Requisito Funcional | Remover webhook | TRANSCRICAO | [09:33] Bruno |
+| PRD-FR-06 | docs/PRD.md | Requisito Funcional | Assinar notificações com HMAC-SHA256 e rotacionar secret com 24h | TRANSCRICAO | [09:20] Sofia; [09:21] Sofia; [09:22] Sofia |
+| PRD-FR-07 | docs/PRD.md | Requisito Funcional | Identificador único de evento e de webhook para deduplicação | TRANSCRICAO | [09:25] Diego; [09:44] Sofia; [09:26] Marcos |
+| PRD-FR-08 | docs/PRD.md | Requisito Funcional | Reenvio automático 1m/5m/30m/2h/12h, timeout de 10s | TRANSCRICAO | [09:17] Diego; [09:17] Larissa; [09:42] Diego; [09:15] Diego |
+| PRD-FR-09 | docs/PRD.md | Requisito Funcional | Guardar falhas definitivas e reprocessar por ADMIN com auditoria | TRANSCRICAO | [09:18] Diego; [09:35] Diego; [09:36] Sofia; [09:36] Larissa |
+| PRD-FR-10 | docs/PRD.md | Requisito Funcional | Histórico das últimas 100 entregas | TRANSCRICAO | [09:34] Marcos |
+| PRD-FR-11 | docs/PRD.md | Requisito Funcional | Notificação enxuta como retrato do pedido na mudança | TRANSCRICAO | [09:43] Diego; [09:52] Larissa; [09:52] Diego; [09:52] Bruno |
+| PRD-NFR-01 | docs/PRD.md | Requisito Não Funcional | Primeira tentativa em menos de 10s; polling acrescenta ~2s | TRANSCRICAO | [09:02] Marcos; [09:09] Diego; [09:10] Larissa |
+| PRD-NFR-02 | docs/PRD.md | Requisito Não Funcional | Cliente lento não trava mudança de status | TRANSCRICAO | [09:04] Bruno |
+| PRD-NFR-03 | docs/PRD.md | Requisito Não Funcional | Timeout de 10s por tentativa | TRANSCRICAO | [09:42] Diego |
+| PRD-NFR-04 | docs/PRD.md | Requisito Não Funcional | Entregas continuam se a API reiniciar; sem meta numérica | TRANSCRICAO | [09:11] Diego |
+| PRD-NFR-05 | docs/PRD.md | Requisito Não Funcional | HMAC-SHA256, secret por endpoint, rotação 24h | TRANSCRICAO | [09:20] Sofia; [09:21] Sofia; [09:22] Sofia |
+| PRD-NFR-06 | docs/PRD.md | Requisito Não Funcional | Apenas HTTPS | TRANSCRICAO | [09:23] Sofia |
+| PRD-NFR-07 | docs/PRD.md | Requisito Não Funcional | CRUD para autenticados; replay só ADMIN | TRANSCRICAO | [09:36] Larissa; [09:37] Sofia |
+| PRD-NFR-08 | docs/PRD.md | Requisito Não Funcional | Revisão de segurança de 2 dias úteis antes do deploy | TRANSCRICAO | [09:46] Sofia |
+| PRD-NFR-09 | docs/PRD.md | Requisito Não Funcional | Logs estruturados no logger existente | TRANSCRICAO | [09:29] Bruno |
+| PRD-NFR-09 | docs/PRD.md | Requisito Não Funcional | Logger Pino existente | CODIGO | src/shared/logger/index.ts |
+| PRD-NFR-10 | docs/PRD.md | Requisito Não Funcional | Registro e mudança de status atômicos | TRANSCRICAO | [09:40] Bruno; [09:41] Diego |
+| PRD-NFR-11 | docs/PRD.md | Requisito Não Funcional | At-least-once com identificador para deduplicação | TRANSCRICAO | [09:24] Diego; [09:26] Larissa |
+| PRD-NFR-12 | docs/PRD.md | Requisito Não Funcional | Limite de 64KB sem truncar | TRANSCRICAO | [09:23] Sofia; [09:24] Diego; [09:24] Larissa |
+| PRD-NFR-13 | docs/PRD.md | Requisito Não Funcional | Contratos atuais inalterados | TRANSCRICAO | [09:29] Bruno |
+| PRD-NFR-13 | docs/PRD.md | Requisito Não Funcional | Rotas versionadas em /api/v1 | CODIGO | src/app.ts |
+| PRD-NFR-14 | docs/PRD.md | Requisito Não Funcional | Auditoria de quem reprocessou | TRANSCRICAO | [09:36] Sofia |
+| PRD-DEC-01 | docs/PRD.md | Decisão | Outbox no banco existente (ADR-001) | TRANSCRICAO | [09:06] Diego; [09:07] Diego |
+| PRD-DEC-02 | docs/PRD.md | Decisão | Worker separado com polling de 2s (ADR-002) | TRANSCRICAO | [09:09] Diego; [09:11] Diego; [09:10] Larissa; [09:13] Larissa |
+| PRD-DEC-03 | docs/PRD.md | Decisão | Reenvios limitados e falhas definitivas (ADR-003) | TRANSCRICAO | [09:15] Diego; [09:16] Diego; [09:17] Marcos; [09:18] Diego |
+| PRD-DEC-04 | docs/PRD.md | Decisão | HMAC-SHA256 com secret por endpoint (ADR-004) | TRANSCRICAO | [09:20] Sofia; [09:21] Sofia |
+| PRD-DEC-05 | docs/PRD.md | Decisão | At-least-once (ADR-005) | TRANSCRICAO | [09:25] Diego; [09:25] Sofia |
+| PRD-DEC-06 | docs/PRD.md | Decisão | Reuso dos padrões do projeto (ADR-006) | TRANSCRICAO | [09:30] Larissa |
+| PRD-DEC-07 | docs/PRD.md | Decisão | Payload como retrato na mudança (ADR-007) | TRANSCRICAO | [09:52] Larissa |
+| PRD-DEP-01 | docs/PRD.md | Dependência | Revisão de segurança da Sofia | TRANSCRICAO | [09:46] Sofia; [09:49] Sofia |
+| PRD-DEP-02 | docs/PRD.md | Dependência | Documentação no portal de desenvolvedor | TRANSCRICAO | [09:26] Marcos; [09:40] Marcos |
+| PRD-DEP-03 | docs/PRD.md | Dependência | Confirmação de prazo com os clientes | TRANSCRICAO | [09:47] Marcos; [09:49] Marcos |
+| PRD-DEP-04 | docs/PRD.md | Dependência | Sessão de revisão do design com Bruno e Diego | TRANSCRICAO | [09:50] Larissa |
+| PRD-DEP-05 | docs/PRD.md | Dependência | Clientes expõem HTTPS, validam HMAC e deduplicam | TRANSCRICAO | [09:20] Sofia; [09:23] Sofia; [09:25] Diego |
+| PRD-RISK-01 | docs/PRD.md | Risco | Atraso e perda da Atlas | TRANSCRICAO | [09:00] Marcos; [09:45] Marcos; [09:47] Larissa; [09:47] Marcos; [09:48] Larissa |
+| PRD-RISK-02 | docs/PRD.md | Risco | Cliente processar notificação duplicada | TRANSCRICAO | [09:25] Sofia; [09:25] Diego; [09:26] Marcos |
+| PRD-RISK-03 | docs/PRD.md | Risco | Vazamento de secret | TRANSCRICAO | [09:22] Diego; [09:21] Sofia; [09:46] Sofia |
+| PRD-RISK-04 | docs/PRD.md | Risco | Cliente fora do ar por muito tempo sem perceber | TRANSCRICAO | [09:17] Diego; [09:37] Larissa; [09:34] Marcos; [09:18] Diego |
+| PRD-RISK-05 | docs/PRD.md | Risco | Rajadas de notificações para um cliente | TRANSCRICAO | [09:38] Diego; [09:39] Larissa; [09:39] Diego |
+| PRD-CA-01 | docs/PRD.md | Critério de aceite | Notificação para status assinado em menos de 10s | TRANSCRICAO | [09:02] Marcos; [09:40] Bruno |
+| PRD-CA-02 | docs/PRD.md | Critério de aceite | Sem registro, sem mudança de status | TRANSCRICAO | [09:40] Bruno |
+| PRD-CA-03 | docs/PRD.md | Critério de aceite | Webhook só recebe status escolhidos | TRANSCRICAO | [09:33] Marcos |
+| PRD-CA-04 | docs/PRD.md | Critério de aceite | URL não HTTPS recusada | TRANSCRICAO | [09:23] Sofia |
+| PRD-CA-05 | docs/PRD.md | Critério de aceite | Secret exibida só no cadastro e rotação; antiga vale 24h | TRANSCRICAO | [09:21] Sofia; [09:31] Marcos |
+| PRD-CA-06 | docs/PRD.md | Critério de aceite | Assinatura HMAC validável pelo cliente | TRANSCRICAO | [09:22] Sofia |
+| PRD-CA-07 | docs/PRD.md | Critério de aceite | Mesmo identificador em todas as tentativas | TRANSCRICAO | [09:25] Diego |
+| PRD-CA-08 | docs/PRD.md | Critério de aceite | Reenvios nos intervalos definidos e falha definitiva | TRANSCRICAO | [09:17] Diego; [09:18] Diego |
+| PRD-CA-09 | docs/PRD.md | Critério de aceite | Reprocessamento só por ADMIN, com autor registrado | TRANSCRICAO | [09:36] Sofia |
+| PRD-CA-10 | docs/PRD.md | Critério de aceite | Histórico das últimas 100 entregas | TRANSCRICAO | [09:34] Marcos |
+| PRD-CA-11 | docs/PRD.md | Critério de aceite | Revisão de segurança concluída antes do deploy | TRANSCRICAO | [09:46] Sofia |
+| PRD-CA-12 | docs/PRD.md | Critério de aceite | Integração documentada no portal | TRANSCRICAO | [09:26] Marcos; [09:40] Marcos |
+| PRD-TST-01 | docs/PRD.md | Teste | Testes de integração da API no formato existente | CODIGO | tests/orders.test.ts |
+| PRD-TST-01 | docs/PRD.md | Teste | Reuso das factories de teste | CODIGO | tests/helpers/factories.ts |
+| PRD-TST-02 | docs/PRD.md | Teste | Integração da mudança de status com registro da notificação | TRANSCRICAO | [09:40] Bruno; [09:46] Larissa |
+| PRD-TST-03 | docs/PRD.md | Teste | Testes ponta a ponta do fluxo de entrega | TRANSCRICAO | [09:46] Larissa |
+| PRD-TST-04 | docs/PRD.md | Teste | Testes de permissão do reprocessamento | TRANSCRICAO | [09:36] Sofia |
+| PRD-TST-05 | docs/PRD.md | Teste | Revisão de segurança de HMAC e secret | TRANSCRICAO | [09:46] Sofia |
+| PRD-TST-06 | docs/PRD.md | Teste | Regressão dos testes existentes | CODIGO | tests/orders.test.ts |
