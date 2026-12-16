@@ -75,6 +75,6 @@ Alternativa escolhida: **ALT-01, HMAC-SHA256 com secret por endpoint e rotação
 
 **Código:**
 
-- **REF-01** `src/middlewares/validate.middleware.ts:11`: validação de entrada via schemas Zod, onde entra a regra de URL HTTPS.
+- **REF-01** `src/middlewares/validate.middleware.ts:11`: padrão de validação de entrada via schemas Zod. A regra de URL HTTPS é um schema Zod do módulo de webhooks; a forma de aplicação e o código de erro estão no [FDD](../FDD.md) (FDD-ERR-02).
 - **REF-02** `src/modules/orders/order.schemas.ts:4`: padrão de schemas Zod por módulo, a ser seguido pelo cadastro de webhooks.
 - **REF-03** `src/shared/logger/index.ts:4`: lista de campos mascarados nos logs, que hoje não inclui a secret de webhook.
