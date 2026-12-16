@@ -10,11 +10,11 @@ Base para a produção de ADRs, RFC, FDD, PRD e Tracker. Os itens estão classif
 | # | Decisão | Origem | Destino |
 |---|---|---|---|
 | D1 | Padrão Outbox no MySQL. O evento é gravado na mesma transação que atualiza `orders` e `order_status_history`. Redis Streams foi descartado | [09:06] Diego; [09:07] Larissa; [09:07] Diego; [09:08] Larissa | ADR principal |
-| D2 | Worker em processo separado (`src/worker.ts`, script `npm run worker`), com polling a cada 2s. Trigger de banco foi descartado | [09:09] Diego; [09:09] Bruno; [09:10] Larissa; [09:11] Diego; [09:11] Larissa; [09:11] Bruno | ADR principal |
+| D2 | Worker em processo separado (nova entry-point ao lado de `src/server.ts`, script `npm run worker`), com polling a cada 2s. Trigger de banco foi descartado | [09:09] Diego; [09:09] Bruno; [09:10] Larissa; [09:11] Diego; [09:11] Larissa; [09:11] Bruno | ADR principal |
 | D3 | Retry com backoff exponencial: 5 tentativas, intervalos de 1m/5m/30m/2h/12h. Depois disso o evento vai para a DLQ, na tabela separada `webhook_dead_letter`. Retry indefinido e limite de 3 tentativas foram descartados | [09:15] Diego; [09:16] Bruno; [09:16] Diego; [09:17] Diego; [09:17] Larissa; [09:18] Diego | ADR principal |
 | D4 | HMAC-SHA256 sobre o corpo do request, com secret por endpoint e rotação com 24h de carência. Secret global foi descartada | [09:20] Sofia; [09:21] Sofia; [09:22] Sofia | ADR principal |
 | D5 | Garantia at-least-once, com `X-Event-Id` (UUID) para o cliente deduplicar. Exactly-once foi descartado | [09:24] Diego; [09:25] Diego; [09:25] Sofia; [09:26] Larissa | ADR principal |
-| D6 | Reuso dos padrões do projeto: `AppError`, Pino, error middleware, módulo `src/modules/webhooks`, schemas Zod, prefixo `WEBHOOK_` e `requireRole` | [09:27] Bruno; [09:28] Bruno; [09:29] Larissa; [09:29] Bruno; [09:30] Larissa; [09:36] Larissa | ADR principal |
+| D6 | Reuso dos padrões do projeto: `AppError`, Pino, error middleware, módulo de webhooks em `src/modules`, schemas Zod, prefixo `WEBHOOK_` e `requireRole` | [09:27] Bruno; [09:28] Bruno; [09:29] Larissa; [09:29] Bruno; [09:30] Larissa; [09:36] Larissa | ADR principal |
 | D7 | O payload é salvo como snapshot no momento da inserção, e não renderizado no envio | [09:51] Bruno; [09:52] Larissa; [09:52] Diego; [09:52] Bruno | ADR secundário (opcional) |
 | D8 | IDs em UUID, seguindo o padrão do projeto | [09:51] Larissa | FDD |
 | D9 | Função `publishWebhookEvent(tx, order, fromStatus, toStatus)` que recebe o `tx`, sem injeção de repository | [09:41] Bruno; [09:41] Diego | FDD e ADR de reuso |
@@ -129,7 +129,7 @@ Base para a produção de ADRs, RFC, FDD, PRD e Tracker. Os itens estão classif
 | `src/shared/http/response.ts` | `paginated()` e `PaginatedResponse<T>` | Listagens de webhooks e de deliveries |
 | `src/routes/index.ts` | `buildApiRouter` e o tipo `Controllers` | Registrar `/webhooks` e `/admin/webhooks` |
 | `src/app.ts` | `buildControllers(prisma)` e o prefixo `/api/v1` | Instanciar o repository, service e controller de webhooks |
-| `src/server.ts` | Bootstrap e graceful shutdown (SIGINT/SIGTERM, `prisma.$disconnect`) | Modelo para `src/worker.ts` |
+| `src/server.ts` | Bootstrap e graceful shutdown (SIGINT/SIGTERM, `prisma.$disconnect`) | Modelo para a entry-point do worker |
 | `src/config/database.ts` | `createPrismaClient()` | O worker cria a própria instância |
 | `src/config/env.ts` | Env validado com Zod | Lugar para novas variáveis, se houver |
 | `package.json` | Scripts `dev`, `start` e `test`; não existe script de worker; dependência `uuid` já presente | Novo script `worker` ([09:11] Larissa) |

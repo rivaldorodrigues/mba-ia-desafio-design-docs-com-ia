@@ -7,6 +7,7 @@ Mapeia cada item registrado nos documentos à sua origem na transcrição (`TRAN
 - Os IDs locais dos ADRs (`DRV-NN`, `ALT-NN`, `CON-NN`) recebem o prefixo do ADR. Por exemplo, `ALT-02` do ADR-001 vira `ADR-001-ALT-02`.
 - Quando um item tem mais de uma origem, as localizações são separadas por `;`. Um item com origem na transcrição e no código tem uma linha para cada fonte.
 - Os itens do RFC usam os IDs `RFC-ALT-NN` (alternativas descartadas), `RFC-QA-NN` (questões em aberto e lacunas) e `RFC-RISK-NN` (riscos).
+- Os itens do FDD usam `FDD-RES` (restrições), `FDD-HIP` (hipóteses), `FDD-OBJ`, `FDD-OOS`, `FDD-FLOW`, `FDD-CONTRATO`, `FDD-ERR`, `FDD-INV` (invariantes), `FDD-OBS`, `FDD-CA` (critérios de aceite), `FDD-RISK` e `FDD-INT`.
 
 | ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização |
 |---|---|---|---|---|---|
@@ -173,3 +174,123 @@ Mapeia cada item registrado nos documentos à sua origem na transcrição (`TRAN
 | RFC-RISK-04 | docs/RFC.md | Risco | Worker único como gargalo ou ponto único de falha | TRANSCRICAO | [09:12] Diego |
 | RFC-RISK-05 | docs/RFC.md | Risco | Endpoint falhando sem percepção por até ~15h até a DLQ | TRANSCRICAO | [09:17] Diego; [09:37] Larissa; [09:18] Diego; [09:34] Marcos |
 | RFC-RISK-06 | docs/RFC.md | Risco | Rajadas de entregas para o mesmo cliente | TRANSCRICAO | [09:38] Diego |
+| FDD-RES-01 | docs/FDD.md | Restrição | Webhooks apenas outbound | TRANSCRICAO | [09:02] Marcos |
+| FDD-RES-02 | docs/FDD.md | Restrição | Sem infraestrutura nova, só MySQL e stack existentes | TRANSCRICAO | [09:07] Diego; [09:11] Diego |
+| FDD-RES-03 | docs/FDD.md | Restrição | Mudança de status e outbox atômicas, rollback se a gravação falhar | TRANSCRICAO | [09:40] Bruno; [09:41] Diego |
+| FDD-RES-04 | docs/FDD.md | Restrição | Worker em processo separado, mesmo banco, PrismaClient próprio | TRANSCRICAO | [09:11] Diego; [09:30] Bruno |
+| FDD-RES-05 | docs/FDD.md | Restrição | Apenas URLs HTTPS | TRANSCRICAO | [09:23] Sofia |
+| FDD-RES-06 | docs/FDD.md | Restrição | Limite de 64KB, envio falha sem truncar | TRANSCRICAO | [09:23] Sofia; [09:24] Diego; [09:24] Larissa |
+| FDD-RES-07 | docs/FDD.md | Restrição | Revisão de segurança de pelo menos 2 dias úteis antes do deploy | TRANSCRICAO | [09:46] Sofia |
+| FDD-HIP-01 | docs/FDD.md | Hipótese | customerId no corpo e na query (RFC-QA-02) | TRANSCRICAO | [09:32] Larissa |
+| FDD-HIP-01 | docs/FDD.md | Hipótese | Precedente de customerId no corpo em createOrderSchema | CODIGO | src/modules/orders/order.schemas.ts |
+| FDD-HIP-02 | docs/FDD.md | Hipótese | Só 2xx é sucesso; demais respostas, rede e timeout entram em retry (RFC-QA-08) | TRANSCRICAO | [09:42] Diego |
+| FDD-HIP-03 | docs/FDD.md | Hipótese | Secret armazenada de forma recuperável; criptografia na revisão (RFC-QA-09) | TRANSCRICAO | [09:21] Bruno; [09:46] Sofia |
+| FDD-HIP-04 | docs/FDD.md | Hipótese | Duas assinaturas em X-Signature durante a carência (RFC-QA-10) | TRANSCRICAO | [09:21] Sofia |
+| FDD-HIP-05 | docs/FDD.md | Hipótese | Uma linha de outbox por webhook, eventId próprio (RFC-QA-12) | TRANSCRICAO | [09:25] Diego; [09:44] Sofia; [09:34] Bruno |
+| FDD-HIP-06 | docs/FDD.md | Hipótese | 5 tentativas = envio inicial + 5 reenvios (RFC-QA-14) | TRANSCRICAO | [09:17] Diego; [09:17] Larissa |
+| FDD-HIP-07 | docs/FDD.md | Hipótese | Batch configurável, default a definir (RFC-QA-05) | TRANSCRICAO | [09:08] Diego |
+| FDD-HIP-08 | docs/FDD.md | Hipótese | Payload acima de 64KB vai direto para a DLQ | TRANSCRICAO | [09:23] Sofia; [09:24] Larissa; [09:52] Larissa |
+| FDD-HIP-09 | docs/FDD.md | Hipótese | Replay reaproveita a linha da outbox, uma vez por entrada da DLQ | TRANSCRICAO | [09:18] Diego; [09:25] Diego; [09:50] Larissa |
+| FDD-HIP-10 | docs/FDD.md | Hipótese | Nova rotação recusada durante a carência | TRANSCRICAO | [09:21] Sofia; [09:50] Larissa |
+| FDD-HIP-11 | docs/FDD.md | Hipótese | Webhook inativo não recebe eventos; DELETE descarta pendentes | TRANSCRICAO | [09:21] Bruno; [09:33] Bruno; [09:50] Larissa |
+| FDD-HIP-12 | docs/FDD.md | Hipótese | X-Signature sha256=<hex> e X-Timestamp ISO 8601 UTC (RFC-QA-11) | TRANSCRICAO | [09:44] Diego; [09:43] Diego |
+| FDD-OBJ-01 | docs/FDD.md | Objetivo técnico | Atomicidade entre mudança de status e evento | TRANSCRICAO | [09:06] Diego; [09:40] Bruno |
+| FDD-OBJ-02 | docs/FDD.md | Objetivo técnico | Primeira tentativa abaixo de 10s; polling contribui com ~2s | TRANSCRICAO | [09:02] Marcos; [09:09] Diego; [09:10] Larissa |
+| FDD-OBJ-03 | docs/FDD.md | Objetivo técnico | Até 6 chamadas com 1m/5m/30m/2h/12h, depois DLQ | TRANSCRICAO | [09:17] Diego; [09:17] Larissa |
+| FDD-OBJ-04 | docs/FDD.md | Objetivo técnico | HMAC-SHA256 do corpo exato em toda entrega | TRANSCRICAO | [09:22] Sofia |
+| FDD-OBJ-05 | docs/FDD.md | Objetivo técnico | Mesmo X-Event-Id em todas as tentativas e no replay | TRANSCRICAO | [09:25] Diego |
+| FDD-OBJ-06 | docs/FDD.md | Objetivo técnico | Ordem por pedido com worker único | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
+| FDD-OBJ-07 | docs/FDD.md | Objetivo técnico | Sem mudança de contrato em PATCH /orders/:id/status | TRANSCRICAO | [09:29] Bruno |
+| FDD-OBJ-07 | docs/FDD.md | Objetivo técnico | Rota de mudança de status existente | CODIGO | src/modules/orders/order.routes.ts |
+| FDD-OOS-01 | docs/FDD.md | Fora de escopo | Webhooks inbound | TRANSCRICAO | [09:02] Marcos |
+| FDD-OOS-02 | docs/FDD.md | Fora de escopo | E-mail de alerta ao cliente, adiado | TRANSCRICAO | [09:37] Larissa |
+| FDD-OOS-03 | docs/FDD.md | Fora de escopo | Painel visual, projeto do frontend | TRANSCRICAO | [09:40] Larissa |
+| FDD-OOS-04 | docs/FDD.md | Fora de escopo | Rate limiting de saída, observar e decidir depois | TRANSCRICAO | [09:39] Larissa |
+| FDD-OOS-05 | docs/FDD.md | Fora de escopo | Múltiplos workers, adiado | TRANSCRICAO | [09:13] Diego |
+| FDD-OOS-06 | docs/FDD.md | Fora de escopo | Arquivamento de eventos entregues | TRANSCRICAO | [09:08] Diego |
+| FDD-OOS-07 | docs/FDD.md | Fora de escopo | Evento na criação do pedido, não discutido | TRANSCRICAO | [09:40] Bruno |
+| FDD-OOS-07 | docs/FDD.md | Fora de escopo | Status inicial PENDING gravado em create() | CODIGO | src/modules/orders/order.service.ts |
+| FDD-OOS-08 | docs/FDD.md | Fora de escopo | Itens do pedido no payload | TRANSCRICAO | [09:43] Diego |
+| FDD-OOS-09 | docs/FDD.md | Fora de escopo | Listagem da DLQ via API não foi pedida | TRANSCRICAO | [09:35] Diego |
+| FDD-FLOW-01 | docs/FDD.md | Fluxo | Criação do evento na outbox dentro de changeStatus, filtro na inserção | TRANSCRICAO | [09:40] Bruno; [09:41] Bruno; [09:34] Bruno |
+| FDD-FLOW-01 | docs/FDD.md | Fluxo | Transação de changeStatus estendida | CODIGO | src/modules/orders/order.service.ts |
+| FDD-FLOW-02 | docs/FDD.md | Fluxo | Worker: polling 2s, batch por createdAt, PROCESSING, entrega sequencial | TRANSCRICAO | [09:09] Diego; [09:08] Diego; [09:12] Diego |
+| FDD-FLOW-02 | docs/FDD.md | Fluxo | Bootstrap e shutdown do worker no modelo do server | CODIGO | src/server.ts |
+| FDD-FLOW-03 | docs/FDD.md | Fluxo | Retry com backoff 1m/5m/30m/2h/12h via nextAttemptAt | TRANSCRICAO | [09:17] Diego; [09:15] Diego |
+| FDD-FLOW-04 | docs/FDD.md | Fluxo | DLQ em tabela separada e replay por ADMIN com auditoria | TRANSCRICAO | [09:18] Diego; [09:35] Diego; [09:36] Sofia; [09:36] Larissa |
+| FDD-FLOW-05 | docs/FDD.md | Fluxo | Rotação de secret com 24h de convivência | TRANSCRICAO | [09:21] Sofia |
+| FDD-CONTRATO-01 | docs/FDD.md | Contrato | POST /webhooks: cadastro com url, events, secret devolvida | TRANSCRICAO | [09:31] Marcos; [09:23] Sofia |
+| FDD-CONTRATO-02 | docs/FDD.md | Contrato | GET /webhooks?customerId: listagem paginada | TRANSCRICAO | [09:33] Bruno |
+| FDD-CONTRATO-02 | docs/FDD.md | Contrato | Envelope paginado reaproveitado | CODIGO | src/shared/http/response.ts |
+| FDD-CONTRATO-03 | docs/FDD.md | Contrato | PATCH /webhooks/:id: editar url, events, active | TRANSCRICAO | [09:33] Bruno; [09:21] Bruno |
+| FDD-CONTRATO-04 | docs/FDD.md | Contrato | DELETE /webhooks/:id: remover, 204 | TRANSCRICAO | [09:33] Bruno |
+| FDD-CONTRATO-05 | docs/FDD.md | Contrato | POST /webhooks/:id/rotate-secret | TRANSCRICAO | [09:21] Sofia |
+| FDD-CONTRATO-06 | docs/FDD.md | Contrato | GET /webhooks/:id/deliveries: últimos 100 | TRANSCRICAO | [09:34] Marcos |
+| FDD-CONTRATO-07 | docs/FDD.md | Contrato | POST /admin/webhooks/dead-letter/:id/replay, ADMIN | TRANSCRICAO | [09:18] Diego; [09:35] Diego; [09:36] Larissa |
+| FDD-CONTRATO-08 | docs/FDD.md | Contrato | Entrega ao cliente: payload e headers X-Event-Id, X-Signature, X-Timestamp, X-Webhook-Id | TRANSCRICAO | [09:43] Diego; [09:44] Diego; [09:44] Sofia |
+| FDD-CONTRATO-09 | docs/FDD.md | Contrato | publishWebhookEvent(tx, order, fromStatus, toStatus) | TRANSCRICAO | [09:41] Bruno; [09:41] Diego |
+| FDD-ERR-01 | docs/FDD.md | Erro | WEBHOOK_NOT_FOUND 404 | TRANSCRICAO | [09:28] Bruno; [09:29] Larissa |
+| FDD-ERR-01 | docs/FDD.md | Erro | Herda de AppError; NotFoundError fixa NOT_FOUND | CODIGO | src/shared/errors/http-errors.ts |
+| FDD-ERR-02 | docs/FDD.md | Erro | WEBHOOK_INVALID_URL 400, regra HTTPS em schema Zod | TRANSCRICAO | [09:23] Sofia; [09:28] Bruno |
+| FDD-ERR-03 | docs/FDD.md | Erro | WEBHOOK_SECRET_ROTATION_IN_PROGRESS 409 | TRANSCRICAO | [09:21] Sofia; [09:29] Larissa |
+| FDD-ERR-04 | docs/FDD.md | Erro | WEBHOOK_DEAD_LETTER_NOT_FOUND 404 | TRANSCRICAO | [09:35] Diego; [09:29] Larissa |
+| FDD-ERR-05 | docs/FDD.md | Erro | WEBHOOK_DEAD_LETTER_ALREADY_REPLAYED 409 | TRANSCRICAO | [09:18] Diego; [09:29] Larissa |
+| FDD-ERR-06 | docs/FDD.md | Erro | WEBHOOK_DELIVERY_TIMEOUT, retry | TRANSCRICAO | [09:42] Diego |
+| FDD-ERR-07 | docs/FDD.md | Erro | WEBHOOK_DELIVERY_HTTP_ERROR, retry | TRANSCRICAO | [09:42] Diego |
+| FDD-ERR-08 | docs/FDD.md | Erro | WEBHOOK_DELIVERY_NETWORK_ERROR, retry | TRANSCRICAO | [09:14] Larissa; [09:15] Diego |
+| FDD-ERR-09 | docs/FDD.md | Erro | WEBHOOK_PAYLOAD_TOO_LARGE, DLQ sem envio | TRANSCRICAO | [09:23] Sofia; [09:24] Larissa |
+| FDD-ERR-10 | docs/FDD.md | Erro | WEBHOOK_INACTIVE, DLQ sem envio | TRANSCRICAO | [09:21] Bruno |
+| FDD-ERR-11 | docs/FDD.md | Erro | WEBHOOK_MAX_ATTEMPTS_EXCEEDED, DLQ | TRANSCRICAO | [09:15] Diego; [09:17] Larissa |
+| FDD-INV-01 | docs/FDD.md | Invariante | Status confirmado sempre com evento; desfeito nunca | TRANSCRICAO | [09:06] Diego; [09:41] Diego |
+| FDD-INV-02 | docs/FDD.md | Invariante | Payload imutável após inserção | TRANSCRICAO | [09:52] Larissa |
+| FDD-INV-03 | docs/FDD.md | Invariante | X-Event-Id constante entre tentativas e replay | TRANSCRICAO | [09:25] Diego |
+| FDD-INV-04 | docs/FDD.md | Invariante | Nenhuma URL http cadastrada ou usada | TRANSCRICAO | [09:23] Sofia |
+| FDD-INV-05 | docs/FDD.md | Invariante | Secret fora de logs e leituras | TRANSCRICAO | [09:22] Diego |
+| FDD-INV-06 | docs/FDD.md | Invariante | Todo replay com autor registrado | TRANSCRICAO | [09:36] Sofia |
+| FDD-OBS-01 | docs/FDD.md | Observabilidade | Idade do PENDING mais antigo vs meta de 10s | TRANSCRICAO | [09:02] Marcos |
+| FDD-OBS-02 | docs/FDD.md | Observabilidade | Entregas com sucesso e falha por webhook e motivo | TRANSCRICAO | [09:34] Marcos |
+| FDD-OBS-03 | docs/FDD.md | Observabilidade | Tempo de resposta do cliente | TRANSCRICAO | [09:34] Marcos |
+| FDD-OBS-04 | docs/FDD.md | Observabilidade | Eventos na DLQ por período e sem replay | TRANSCRICAO | [09:18] Diego |
+| FDD-OBS-05 | docs/FDD.md | Observabilidade | Volume por cliente/minuto para decidir rate limiting | TRANSCRICAO | [09:38] Diego; [09:39] Diego |
+| FDD-OBS-05 | docs/FDD.md | Observabilidade | Métricas extraídas dos logs estruturados do Pino existente | CODIGO | src/shared/logger/index.ts |
+| FDD-CA-01 | docs/FDD.md | Critério de aceite | Uma linha PENDING por webhook ativo que assina o status | TRANSCRICAO | [09:34] Bruno |
+| FDD-CA-02 | docs/FDD.md | Critério de aceite | Nenhuma linha quando nenhum webhook assina | TRANSCRICAO | [09:34] Bruno |
+| FDD-CA-03 | docs/FDD.md | Critério de aceite | Falha na outbox mantém status anterior | TRANSCRICAO | [09:40] Bruno |
+| FDD-CA-04 | docs/FDD.md | Critério de aceite | Primeira tentativa em menos de 10s | TRANSCRICAO | [09:02] Marcos |
+| FDD-CA-05 | docs/FDD.md | Critério de aceite | 6 chamadas com os intervalos definidos e DLQ | TRANSCRICAO | [09:17] Diego |
+| FDD-CA-06 | docs/FDD.md | Critério de aceite | Timeout de 10s gera retry | TRANSCRICAO | [09:42] Diego |
+| FDD-CA-07 | docs/FDD.md | Critério de aceite | X-Signature confere com HMAC do corpo | TRANSCRICAO | [09:22] Sofia |
+| FDD-CA-08 | docs/FDD.md | Critério de aceite | Duas secrets verificáveis por 24h após rotação | TRANSCRICAO | [09:21] Sofia |
+| FDD-CA-09 | docs/FDD.md | Critério de aceite | URL http retorna 400 WEBHOOK_INVALID_URL | TRANSCRICAO | [09:23] Sofia |
+| FDD-CA-10 | docs/FDD.md | Critério de aceite | Payload acima de 64KB vai para a DLQ sem chamada | TRANSCRICAO | [09:24] Larissa |
+| FDD-CA-11 | docs/FDD.md | Critério de aceite | Replay 403 para OPERATOR; ADMIN reenfileira com mesmo eventId | TRANSCRICAO | [09:36] Sofia; [09:36] Larissa |
+| FDD-CA-12 | docs/FDD.md | Critério de aceite | Ordem de primeiro envio por pedido | TRANSCRICAO | [09:12] Diego |
+| FDD-CA-13 | docs/FDD.md | Critério de aceite | Secret ausente de leituras e logs | TRANSCRICAO | [09:22] Diego |
+| FDD-CA-14 | docs/FDD.md | Critério de aceite | Histórico com até 100 itens, mais recentes primeiro | TRANSCRICAO | [09:34] Marcos |
+| FDD-CA-15 | docs/FDD.md | Critério de aceite | Testes existentes continuam passando | CODIGO | tests/orders.test.ts |
+| FDD-CA-16 | docs/FDD.md | Critério de aceite | Revisão de segurança concluída antes do deploy | TRANSCRICAO | [09:46] Sofia |
+| FDD-RISK-01 | docs/FDD.md | Risco | Outbox deixa a transação de status mais lenta ou frágil | TRANSCRICAO | [09:04] Bruno; [09:40] Bruno; [09:34] Bruno |
+| FDD-RISK-02 | docs/FDD.md | Risco | Worker parado ou lento atrasa todas as entregas | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
+| FDD-RISK-03 | docs/FDD.md | Risco | Ordem por pedido quebrada durante retries | TRANSCRICAO | [09:12] Diego; [09:43] Diego; [09:26] Marcos |
+| FDD-RISK-04 | docs/FDD.md | Risco | Vazamento de secret | TRANSCRICAO | [09:22] Diego; [09:21] Sofia; [09:46] Sofia |
+| FDD-RISK-04 | docs/FDD.md | Risco | redactPaths não cobre secret | CODIGO | src/shared/logger/index.ts |
+| FDD-RISK-05 | docs/FDD.md | Risco | Crescimento das tabelas, arquivamento fora de escopo | TRANSCRICAO | [09:08] Diego |
+| FDD-RISK-06 | docs/FDD.md | Risco | Hipóteses contrariadas na revisão | TRANSCRICAO | [09:50] Larissa; [09:46] Sofia |
+| FDD-INT-01 | docs/FDD.md | Integração | changeStatus chama publishWebhookEvent com o tx | CODIGO | src/modules/orders/order.service.ts |
+| FDD-INT-02 | docs/FDD.md | Integração | Novos models e enum seguindo convenções do schema | CODIGO | prisma/schema.prisma |
+| FDD-INT-03 | docs/FDD.md | Integração | Classes Webhook*Error nas hierarquias existentes | CODIGO | src/shared/errors/http-errors.ts |
+| FDD-INT-04 | docs/FDD.md | Integração | Exportação das novas classes | CODIGO | src/shared/errors/index.ts |
+| FDD-INT-05 | docs/FDD.md | Integração | Error middleware sem alteração | CODIGO | src/middlewares/error.middleware.ts |
+| FDD-INT-06 | docs/FDD.md | Integração | authenticate e requireRole(ADMIN) | CODIGO | src/middlewares/auth.middleware.ts |
+| FDD-INT-07 | docs/FDD.md | Integração | validate com schemas do módulo | CODIGO | src/middlewares/validate.middleware.ts |
+| FDD-INT-08 | docs/FDD.md | Integração | Precedente de nativeEnum, customerId e paginação | CODIGO | src/modules/orders/order.schemas.ts |
+| FDD-INT-09 | docs/FDD.md | Integração | Logger único e redact de secret | CODIGO | src/shared/logger/index.ts |
+| FDD-INT-10 | docs/FDD.md | Integração | paginated() nas listagens | CODIGO | src/shared/http/response.ts |
+| FDD-INT-11 | docs/FDD.md | Integração | Montagem de /webhooks e /admin/webhooks | CODIGO | src/routes/index.ts |
+| FDD-INT-12 | docs/FDD.md | Integração | buildControllers instancia o módulo | CODIGO | src/app.ts |
+| FDD-INT-13 | docs/FDD.md | Integração | Modelo de bootstrap e shutdown para o worker | CODIGO | src/server.ts |
+| FDD-INT-14 | docs/FDD.md | Integração | createPrismaClient() no worker | CODIGO | src/config/database.ts |
+| FDD-INT-15 | docs/FDD.md | Integração | Novas variáveis no schema de env | CODIGO | src/config/env.ts |
+| FDD-INT-16 | docs/FDD.md | Integração | Script worker, sem dependência nova | CODIGO | package.json |
+| FDD-INT-17 | docs/FDD.md | Integração | Limpeza das tabelas novas no beforeEach | CODIGO | tests/setup.ts |
+| FDD-INT-18 | docs/FDD.md | Integração | Reuso das factories de teste | CODIGO | tests/helpers/factories.ts |
